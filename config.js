@@ -2,9 +2,9 @@
 export const CONFIG = {
   // AI API Configuration
   ai: {
-    provider: 'gemini', // 'openai' or 'gemini'
+    provider: 'openrouter', // 'openai', 'gemini', or 'openrouter'
     apiKey: '', // Will be set by user in UI
-    model: 'gemini-pro', // or 'gpt-4'
+    model: 'openai/gpt-4o-mini-2024-07-18', // or 'gpt-4', 'gemini-pro', 'openai/gpt-oss-20b:free'
     maxTokens: 500,
     temperature: 0.7,
     systemPrompt: 'You are a helpful AI assistant having a natural conversation. Keep responses conversational and concise (2-3 sentences typically).'
@@ -24,7 +24,7 @@ export const CONFIG = {
     // Gesture duration in milliseconds
     defaultDuration: 2000,
     transitionDuration: 500,
-    
+
     // Gesture types and their trigger keywords
     mapping: {
       wave: ['hello', 'hi', 'hey', 'greetings', 'welcome'],
@@ -81,5 +81,6 @@ export const CONFIG = {
 // API Endpoints
 export const API_ENDPOINTS = {
   openai: 'https://api.openai.com/v1/chat/completions',
-  gemini: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent'
+  gemini: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
+  openrouter: 'https://openrouter.ai/api/v1/chat/completions'
 };

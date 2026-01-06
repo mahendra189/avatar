@@ -77,13 +77,16 @@ class AvatarApp {
     }
 
     initCamera() {
+        const canvas = document.getElementById('canvas3d');
+        const aspect = canvas.clientWidth / canvas.clientHeight;
+
         this.camera = new THREE.PerspectiveCamera(
             CONFIG.scene.cameraFov,
-            window.innerWidth / window.innerHeight,
+            aspect,
             CONFIG.scene.cameraNear,
             CONFIG.scene.cameraFar
         );
-        this.camera.position.set(0, 1.6, 3); // Eye level
+        this.camera.position.set(0, 1, 2.5); // Adjusted for better framing
     }
 
     initRenderer() {
@@ -93,7 +96,11 @@ class AvatarApp {
             antialias: true,
             alpha: true
         });
-        this.renderer.setSize(window.innerWidth, window.innerHeight);
+
+        // Use canvas dimensions instead of window dimensions
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        this.renderer.setSize(width, height);
         this.renderer.setPixelRatio(window.devicePixelRatio);
         this.renderer.outputEncoding = THREE.sRGBEncoding;
         this.renderer.shadowMap.enabled = true;
@@ -152,9 +159,9 @@ class AvatarApp {
 
                     // Set position and scale
                     model.position.set(
-                        CONFIG.avatar.position.x,
-                        CONFIG.avatar.position.y,
-                        CONFIG.avatar.position.z
+                        0,  // Center horizontally
+                        -0.5,  // Slightly lower
+                        -1.5   // Closer to camera
                     );
                     model.scale.set(
                         CONFIG.avatar.scale,
@@ -223,7 +230,7 @@ class AvatarApp {
         this.controls.dampingFactor = 0.05;
         this.controls.minDistance = 2;
         this.controls.maxDistance = 10;
-        this.controls.target.set(0, 0, -2);
+        this.controls.target.set(0, 0, -1.5);
         this.controls.update();
     }
 
@@ -271,9 +278,13 @@ class AvatarApp {
     }
 
     onWindowResize() {
-        this.camera.aspect = window.innerWidth / window.innerHeight;
+        const canvas = document.getElementById('canvas3d');
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+
+        this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
-        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.setSize(width, height);
     }
 
     updateLoadingStatus(status) {

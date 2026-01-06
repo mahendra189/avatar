@@ -98,7 +98,7 @@ export class UIController {
         }
 
         // Load AI provider
-        const provider = localStorage.getItem('ai_provider') || 'gemini';
+        const provider = localStorage.getItem('ai_provider') || 'openrouter';
         this.elements.aiProviderSelect.value = provider;
         this.ai.setProvider(provider);
 

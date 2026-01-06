@@ -58,6 +58,8 @@ export class AIController {
                 response = await this.getOpenAIResponse(userMessage);
             } else if (this.provider === 'gemini') {
                 response = await this.getGeminiResponse(userMessage);
+            } else if (this.provider === 'openrouter') {
+                response = await this.getOpenRouterResponse(userMessage);
             } else {
                 throw new Error('Invalid AI provider');
             }
@@ -149,6 +151,37 @@ export class AIController {
         }
 
         return data.candidates[0].content.parts[0].text;
+    }
+
+    async getOpenRouterResponse(userMessage) {
+        const messages = [
+            { role: 'system', content: CONFIG.ai.systemPrompt },
+            ...this.conversationHistory
+        ];
+
+        const response = await fetch(API_ENDPOINTS.openrouter, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${this.apiKey}`,
+                'HTTP-Referer': window.location.origin,
+                'X-Title': 'AI Avatar WebXR'
+            },
+            body: JSON.stringify({
+                model: 'openai/gpt-oss-20b:free',
+                messages: messages,
+                max_tokens: CONFIG.ai.maxTokens,
+                temperature: CONFIG.ai.temperature
+            })
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error?.message || 'OpenRouter API error');
+        }
+
+        const data = await response.json();
+        return data.choices[0].message.content;
     }
 
     // Fallback: Simple rule-based responses if no API key
