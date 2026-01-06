@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Powered Avatar with WebXR - Natural gestures synchronized with speech">
+    <title>AI Avatar - WebXR Experience</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Three.js via Import Map -->
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+    </script>
+
+    <!-- WebXR Polyfill -->
+    <script src="https://cdn.jsdelivr.net/npm/webxr-polyfill@latest/build/webxr-polyfill.js"></script>
+</head>
+
+<body>
+    <!-- 3D Canvas -->
+    <canvas id="canvas3d"></canvas>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h2>Loading Avatar...</h2>
+            <p id="loading-status">Initializing</p>
+        </div>
+    </div>
+
+    <!-- Main UI Overlay -->
+    <div id="ui-overlay" class="ui-overlay hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <span class="icon">🤖</span>
+                    AI Avatar
+                </h1>
+                <div class="header-actions">
+                    <button id="settings-btn" class="icon-btn" title="Settings">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M12 1v6m0 6v6m9-9h-6m-6 0H3"></path>
+                        </svg>
+                    </button>
+                    <button id="ar-btn" class="icon-btn webxr-btn" title="Enter AR">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+                            <path d="M16 3h2a2 2 0 0 1 2 2v2M8 3H6a2 2 0 0 0-2 2v2"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Chat Container -->
+        <div class="chat-container">
+            <div id="chat-messages" class="chat-messages">
+                <div class="welcome-message">
+                    <h2>👋 Hello!</h2>
+                    <p>I'm your AI avatar. Ask me anything and watch me respond with natural gestures!</p>
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div id="typing-indicator" class="typing-indicator hidden">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <span class="typing-text">Avatar is thinking...</span>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input type="text" id="user-input" class="user-input" placeholder="Type your message..."
+                    autocomplete="off">
+                <button id="send-btn" class="send-btn" title="Send">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="settings-panel hidden">
+        <div class="settings-content">
+            <div class="settings-header">
+                <h2>Settings</h2>
+                <button id="close-settings" class="icon-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="settings-body">
+                <!-- API Configuration -->
+                <div class="setting-group">
+                    <h3>AI Configuration</h3>
+                    <div class="setting-item">
+                        <label for="ai-provider">AI Provider</label>
+                        <select id="ai-provider" class="setting-select">
+                            <option value="gemini">Google Gemini</option>
+                            <option value="openai">OpenAI GPT-4</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="api-key">API Key</label>
+                        <input type="password" id="api-key" class="setting-input" placeholder="Enter your API key">
+                        <small class="setting-hint">Your API key is stored locally and never sent to our servers</small>
+                    </div>
+                </div>
+
+                <!-- Voice Configuration -->
+                <div class="setting-group">
+                    <h3>Voice Settings</h3>
+                    <div class="setting-item">
+                        <label for="voice-select">Voice</label>
+                        <select id="voice-select" class="setting-select">
+                            <option value="">Loading voices...</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="speech-rate">Speech Rate: <span id="rate-value">1.0</span></label>
+                        <input type="range" id="speech-rate" class="setting-slider" min="0.5" max="2" step="0.1"
+                            value="1">
+                    </div>
+                    <div class="setting-item">
+                        <label for="speech-pitch">Pitch: <span id="pitch-value">1.0</span></label>
+                        <input type="range" id="speech-pitch" class="setting-slider" min="0.5" max="2" step="0.1"
+                            value="1">
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <button id="save-settings" class="btn-primary">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="config.js"></script>
+    <script type="module" src="gesture-system.js"></script>
+    <script type="module" src="speech-controller.js"></script>
+    <script type="module" src="ai-controller.js"></script>
+    <script type="module" src="ui-controller.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
